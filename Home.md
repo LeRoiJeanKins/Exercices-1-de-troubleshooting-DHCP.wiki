@@ -1,55 +1,43 @@
 # < Titre du travail >
-* Auteur(s) :
-* Date :
+* Auteur(s) : Mustafa Hasanov
+* Date : 11/11/2025
 ## 1. Bug Report
-Un bug report permet à l'utilisateur de documenter un problème afin que ceux qui s'occuperont de le résoudre disposent de suffisamment d'informations pour pouvoir reproduire le bug dans leur propre environnement de test.
 
-Il doit donc contenir les informations suivantes :
+* Des pc sous linux 6.8.0-87-generic ne peuvent plus avoir accès à internet. 
+* Lorsque l'ont fait un "ping" en console ou qu'on essaye de faire une rechercher internet, on a un "time-out".
+* Dans un cas normal, le ping devrait nous montrer le temps que met nos octets à arriver et la recherche internet devrait nous montrer la page concernée.
 
-* Description du système sur lequel le bug s'est produit (quel OS dans quelle version, quel logiciel dans quelle version, etc.).
-* Les circonstances dans lesquelles le bug s'est produit (quelles étapes pour arriver au bug? Quels inputs?)
-* Le bug observé : description du résultat obtenu par rapport au résultat normalement attendu.
 ## 2. Collecte des symptômes
-Après la description du bug vient la phase d'enquête. Vous devez récolter un maximum d'indices pour faire la lumière sur le problème rencontré. Pour cela, à vous d'utiliser les bons outils !
 
-Dans ce rapport, pour chaque outil utilisé :
+### ping : 
+* ping vers google.com sur la machine de la direction.
+* resultat attendu : 64 bytes from google.com (::1): icmp_seq=1 ttl=64 time=x ms
+* resultat obtenu : ping: google.com: Temporary failure in name resolution  
+<br><br>
+* ping vers 1.1.1.1
+* resultat attendu : 64 bytes from 1.1.1.1: icmp_seq=1 ttl=127 time=x ms
+* resultat obtenu : 64 bytes from 1.1.1.1: icmp_seq=1 ttl=127 time=6.55 ms  
+<br><br>
+* analyse : étant donné que le ping vers 1.1.1.1 fonctionne, la connexion internet est fonctionnel. Cela signifie que le problème vient du résolveur DNS qui n'arrive pas à associer google.com à une ip
 
-* Nommez-le
-* Indiquez sur quelle machine (ou lien) vous l'utilisez, et avec quels paramètres
-* Indiquez quel serait le résultat que vous obtiendriez en situation normale (= output attendu)
-* Donnez l'output obtenu (screenshot ou output textuel selon les circonstances)
-* Indiquez ce que vous déduisez de cet output (comparaison output attendu/output obtenu + analyse)
-### Liste des outils :
-Dans le cadre de ce cours, vous devez autant que possible utiliser systématiquement :
-
-* Wireshark,
-* netstat,
-* les logs du/des services concernés
-Selon les cas, vous pourriez aussi utiliser :
-
-* ping,
-* traceroute,
-* ip a,
-* dig/nslookup,
-* affichage de fichiers systèmes,
-* nmap, ...
-Note : Au stade actuel, vous ne devez toujours pas aller examiner les fichiers de configuration. Ce sont vos déductions qui vous indiqueront où regarder dans les configs.
+### nslookup : 
+* nslookup vers google.com sur la machine de la direction
+* resultat attendu : serveur : x.x.x.x ; Address : x.x.x.x:x ; ...
+* resultat obtenu : communications error to 192.168.0.1#53: connection refused  // l'ip du serveur DCHP
+* analyse : L'erreur obtenu confirme l'hypotèse précédente, notre réseau n'arrive plus de serveur DNS fonctionnel
 
 ## 3. Identification et description du problème
+
+* Le bug de ce réseau est le fait qu'on n'arrive pas à accéder à des url mais uniquement à des ip. Il y a également un autre problème, "nslookup" renvoie l'ip du serveur DHCP et pas celui du resolveur
+* Le probème doit probablement venir du DNS qui n'arrive pas à fournir le nom de domaine aux utilisateurs.
+* Le problème est probablement lier au serveur DHCP qui a la mauvaise addresse ip
 Sur base de vos indices, vous devriez à présent arriver à comprendre le problème.
 
-1. Décrivez et expliquez, sur base des indices récoltés, une hypothèse expliquant le bug observé. Il doit y avoir un lien clair entre les indices et l'hypothèse.
-Exemple fictif et non technique :
-
-* Mon "bug" est la disparition du chocolat de l'armoire à friandise alors qu'il y avait une tablette complète une heure plus tôt.
-* J'investigue et récolte un indice : mon fils a du chocolat sur le visage
-* Hypothèse : mon fils a mangé le chocolat.
-* Il y a bien un lien clair entre l'indice observé et l'hypothèse.
-2. Votre hypothèse devrait vous indiquer une erreur probable dans les configurations. Allez à présent vérifier dans les fichiers de configuration si elle est correcte.
 ## 4. Proposition de solution
-Une fois le problème identifié, il faut le corriger.
 
-* Expliquez les changements effectués pour rétablir l'état attendu du système.
-* Validez votre résolution :
-* donnez les commandes à utiliser pour prouver que le bug est résolu.
-* montrer une preuve (screenshot) que c'est bien le cas
+Pour que le système refonctionne, le fichier dhcp.conf du serveur dhcp à été modifié. L'ip de "domain-name-server" est passé de 198.168.0.1 à 192.168.0.2.
+Pour modifier ce fichier on peut y accèder avec "nano /etc/dhcp/dhcpd.conf" dans le serveur DHCP
+
+<img width="532" height="242" alt="image" src="https://github.com/user-attachments/assets/15fdd035-15df-4a6a-acc0-9b08bd4d256c" />
+<img width="798" height="196" alt="image" src="https://github.com/user-attachments/assets/e7cdcc7b-16d8-4f1e-8cd3-592b2eafda6a" />
+
