@@ -1,4 +1,4 @@
-# < Titre du travail >
+# Troubleshooting serveur DHCP
 * Auteur(s) : Mustafa Hasanov
 * Date : 11/11/2025
 ## 1. Bug Report
